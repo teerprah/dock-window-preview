@@ -91,6 +91,26 @@ for (const reveal of [false, true]) {
     });
 }
 
+test('popup destruction cleans up independent resources when its actor is absent', async () => {
+    const shell = await createShell();
+    const popup = new shell.Popup();
+    const item = show(shell, popup);
+    hover(shell, popup, item);
+    popup._queueRefresh();
+    const actor = popup._actor;
+    actor.destroy();
+    popup._actor = null;
+
+    popup.destroy();
+    popup.destroy();
+
+    assert.equal(shell.timers.size, 0);
+    assert.equal(shell.chrome.children.length, 0);
+    assert.equal(popup._enrichedPreview, null);
+    assert.equal(popup._windowPeek, null);
+    assert.deepEqual(shell.actors.map(windowActor => windowActor.opacity), [255, 210, 190]);
+});
+
 test('Peek retains each original opacity until that actor finishes restoration', async () => {
     const shell = await createShell();
     const peek = new shell.Peek();

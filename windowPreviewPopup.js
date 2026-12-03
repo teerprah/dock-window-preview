@@ -198,25 +198,24 @@ export default class WindowPreviewPopup {
     }
 
     destroy() {
-        if (!this._actor)
-            return;
-
         this._app = null;
         this._sourceActor = null;
         this._popupAnimationId++;
-        this._actor.remove_all_transitions();
+        this._actor?.remove_all_transitions();
         this._cancelRefresh();
         this._cancelItemHover();
         this._cancelHoverLeave();
         this._hideEnrichedPreview(true);
-        this._windowPeek.destroy();
+        this._windowPeek?.destroy();
         this._windowPeek = null;
 
-        this._clearChildren();
-        const actor = this._actor;
-        this._actor = null;
-        layoutManager.removeChrome(actor);
-        actor.destroy();
+        if (this._actor) {
+            this._clearChildren();
+            const actor = this._actor;
+            this._actor = null;
+            layoutManager.removeChrome(actor);
+            actor.destroy();
+        }
     }
 
     _clearChildren() {
