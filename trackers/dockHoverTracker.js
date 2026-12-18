@@ -214,7 +214,6 @@ export default class DockHoverTracker {
         if (windows.length === 0)
             windows = icon.app.get_windows();
 
-        return filterVisibleWindows(windows)
-            .sort((left, right) => right.get_user_time() - left.get_user_time());
+        return filterVisibleWindows(windows);
     }
 }

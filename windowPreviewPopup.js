@@ -5,7 +5,7 @@ import St from 'gi://St';
 import {activateWindow, layoutManager} from 'resource:///org/gnome/shell/ui/main.js';
 import WindowPeek from './effects/windowPeek.js';
 import EnrichedPreview from './ui/enrichedPreview.js';
-import {getVisibleAppWindows} from './utils/windows.js';
+import {comparePreviewWindows, getVisibleAppWindows} from './utils/windows.js';
 
 const POPUP_GAP = 12;
 const POPUP_MARGIN = 8;
@@ -162,7 +162,7 @@ export default class WindowPreviewPopup {
         });
         this._actor.add_child(itemsContainer);
 
-        for (const window of windows)
+        for (const window of [...windows].sort(comparePreviewWindows))
             itemsContainer.add_child(this._createWindowButton(window, app));
 
         this._actor.visible = true;

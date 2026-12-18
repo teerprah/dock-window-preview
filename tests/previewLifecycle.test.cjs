@@ -2,6 +2,36 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const createShell = require('./shellMock.cjs');
 
+test('preview order follows workspace positions across focus changes and refreshes', async () => {
+    const shell = await createShell();
+    const popup = new shell.Popup();
+    const [first, second, third] = shell.windows;
+    let firstWorkspace = 2;
+    first.get_workspace = () => ({index: () => firstWorkspace});
+    const shown = [];
+    popup._createWindowButton = window => {
+        shown.push(window);
+        return new shell.Actor();
+    };
+    popup.show(shell.app, [third, first, second], new shell.Actor());
+    assert.deepEqual(shown, [second, third, first]);
+
+    function refresh() {
+        shown.length = 0;
+        popup._queueRefresh();
+        shell.runTimer(popup._refreshTimeoutId);
+    }
+    shell.app.get_windows = () => [first, third, second];
+    refresh();
+    assert.deepEqual(shown, [second, third, first]);
+
+    firstWorkspace = 0;
+    third.is_on_all_workspaces = () => true;
+    refresh();
+    assert.deepEqual(shown, [first, second, third]);
+    popup.destroy();
+});
+
 function show(shell, popup) {
     popup._peekEnabled = true;
     popup.show(shell.app, [shell.windows[0]], new shell.Actor());

@@ -134,6 +134,9 @@ module.exports = async function createShell() {
     };
     const actors = [new Actor(), new Actor({opacity: 210}), new Actor({opacity: 190})];
     const windows = actors.map((actor, index) => ({
+        is_on_all_workspaces: () => false,
+        get_workspace: () => ({index: () => 0}),
+        get_stable_sequence: () => index + 1,
         is_skip_taskbar: () => false,
         has_focus: () => index === 0,
         get_title: () => `Window ${index}`,
